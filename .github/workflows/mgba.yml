@@ -1,0 +1,29 @@
+name: HiYaKa mGBA preview
+
+on:
+  pull_request:
+    branches: [mGBA]
+  push:
+    branches: [mGBA]
+
+permissions:
+  contents: read
+
+jobs:
+  firmware:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    container:
+      image: espressif/idf@sha256:81893c71bb5e570088901f21def8684c25cd2a9020281bd01b843a7655edb18c
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build independent ESP32-C6 firmware
+        shell: bash
+        run: |
+          source "$IDF_PATH/export.sh"
+          sh firmware/build.sh
+          test -s firmware/build/hi_yaka_mgba_c6.bin
+          grep -Fx 'MGBA_GAME_AUTOTEST:BOOL=OFF' firmware/build/CMakeCache.txt
+          grep -Fx 'MGBA_TF_ROM_SRAM_MENU_TEST:BOOL=OFF' firmware/build/CMakeCache.txt
+          grep -Fx 'MGBA_TF_ROM_SRAM_LIBRARY:BOOL=ON' firmware/build/CMakeCache.txt
+          (cd firmware/build && sha256sum hi_yaka_mgba_c6.bin partition_table/partition-table.bin)

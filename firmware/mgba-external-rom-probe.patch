@@ -1,0 +1,18 @@
+--- a/src/gba/core.c
++++ b/src/gba/core.c
+@@ -648,7 +648,15 @@
+ 	if (!forceGbp) {
+ 		gba->memory.hw.devices &= ~HW_GB_PLAYER_DETECTION;
+ 	}
++#ifdef MGBA_EXTERNAL_ROM_PROBE
++	bool noCartOverrides = false;
++	mCoreConfigGetBoolValue(&core->config, "hiyaka.noCartOverrides", &noCartOverrides);
++	if (!noCartOverrides) {
++		GBAOverrideApplyDefaults(gba, gbacore->overrides);
++	}
++#else
+ 	GBAOverrideApplyDefaults(gba, gbacore->overrides);
++#endif
+ 	if (forceGbp) {
+ 		gba->memory.hw.devices |= HW_GB_PLAYER_DETECTION;
+ 	}

@@ -1,0 +1,33 @@
+--- a/src/gba/memory.c
++++ b/src/gba/memory.c
+@@ -5,0 +6,7 @@
++#include <stdbool.h>
++#include <stddef.h>
++#include <stdint.h>
++bool benchmark_paged_sram_active(void);
++uint8_t benchmark_paged_sram_read(size_t address);
++void benchmark_paged_sram_write(size_t address, uint8_t value);
++
+@@ -715 +722,6 @@
+-			value = memory->savedata.data[address & (SIZE_CART_SRAM - 1)];
++			const size_t offset = address & (SIZE_CART_SRAM - 1);
++		if (!memory->savedata.data && benchmark_paged_sram_active()) {
++			value = benchmark_paged_sram_read(offset);
++		} else {
++			value = memory->savedata.data[offset];
++		}
+@@ -1067 +1079,3 @@
+-			if (memory->vfame.cartType) {
++			if (!memory->savedata.data && benchmark_paged_sram_active()) {
++				benchmark_paged_sram_write(address & (SIZE_CART_SRAM - 1), value);
++			} else if (memory->vfame.cartType) {
+--- a/src/gba/savedata.c
++++ b/src/gba/savedata.c
+@@ -5,0 +6,3 @@
++#include <stdbool.h>
++bool benchmark_paged_sram_active(void);
++
+@@ -326,0 +330,3 @@
++		if (benchmark_paged_sram_active()) {
++			return;
++		}
