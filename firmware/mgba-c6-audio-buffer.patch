@@ -1,0 +1,13 @@
+diff --git a/src/gb/audio.c b/src/gb/audio.c
+index 64edb90..d59f809 100644
+--- a/src/gb/audio.c
++++ b/src/gb/audio.c
+@@ -23,7 +23,7 @@
+ 
+ const uint32_t DMG_SM83_FREQUENCY = 0x400000;
+ static const int CLOCKS_PER_BLIP_FRAME = 0x1000;
+-static const unsigned BLIP_BUFFER_SIZE = 0x4000;
++static const unsigned BLIP_BUFFER_SIZE = 0x0900;
+ static const int SAMPLE_INTERVAL = 32;
+ static const int FILTER = 65368;
+ const int GB_AUDIO_VOLUME_MAX = 0x100;

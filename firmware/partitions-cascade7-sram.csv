@@ -1,0 +1,7 @@
+# Name,   Type, SubType, Offset,   Size,    Flags
+nvs,      data, nvs,     0x9000,   0x6000,
+phy_init, data, phy,     0xf000,   0x1000,
+factory,  app,  factory, 0x10000,  0x100000,
+gba_stage,data, 0x40,    0x110000, 0x800000,
+gba_sram, data, 0x41,    0x910000, 0x1a000,
+gba_casram,data,0x42,    0x92a000, 0x1a000,
