@@ -40,7 +40,7 @@ void LiteAudioEngine::Feed(std::vector<int16_t>&& data) {
         }
     }
     if (voice_processing_enabled_) {
-        OutputRawAudio(data);
+        OutputRawAudio(data, codec_->input_channels());
     }
 }
 
@@ -160,13 +160,18 @@ bool LiteAudioEngine::CreateWakeWordLocked() {
     return true;
 }
 
-void LiteAudioEngine::OutputRawAudio(const std::vector<int16_t>& data) {
+void LiteAudioEngine::FeedVoiceMono(const std::vector<int16_t>& data) {
+    if (voice_processing_enabled_) {
+        OutputRawAudio(data, 1);
+    }
+}
+
+void LiteAudioEngine::OutputRawAudio(const std::vector<int16_t>& data, size_t channels) {
     if (!output_callback_ || codec_ == nullptr) {
         return;
     }
 
     std::lock_guard<std::mutex> lock(output_mutex_);
-    const size_t channels = codec_->input_channels();
     if (channels <= 1) {
         output_buffer_.insert(output_buffer_.end(), data.begin(), data.end());
     } else {

@@ -2,13 +2,18 @@
 
 #include "config.h"
 
+#include <driver/gpio.h>
 #include <esp_log.h>
+#include <freertos/FreeRTOS.h>
+#include <freertos/task.h>
 
 namespace {
 
 constexpr char kTag[] = "HiYaKaPca9557";
+constexpr uint8_t kInputPortRegister = 0x00;
 constexpr uint8_t kOutputPortRegister = 0x01;
 constexpr uint8_t kConfigurationRegister = 0x03;
+constexpr int kRegisterWriteAttempts = 3;
 
 }  // namespace
 
@@ -35,14 +40,44 @@ esp_err_t HiYaKaPca9557::WriteRegisterLocked(uint8_t reg, uint8_t value) {
         return ESP_ERR_INVALID_STATE;
     }
     const uint8_t data[] = {reg, value};
-    return i2c_master_transmit(device_, data, sizeof(data), 100);
+    esp_err_t result = ESP_FAIL;
+    for (int attempt = 1; attempt <= kRegisterWriteAttempts; ++attempt) {
+#if CONFIG_HI_YAKA_FIRST_ARTICLE
+        ++transaction_sequence_;
+#endif
+        result = i2c_master_transmit(device_, data, sizeof(data), 100);
+#if CONFIG_HI_YAKA_FIRST_ARTICLE
+        ++transaction_sequence_;
+#endif
+        if (result == ESP_OK) {
+            return ESP_OK;
+        }
+        if (attempt < kRegisterWriteAttempts) {
+            ESP_LOGW(kTag, "register 0x%02X write failed (%s), retry %d/%d", reg,
+                     esp_err_to_name(result), attempt + 1, kRegisterWriteAttempts);
+            vTaskDelay(pdMS_TO_TICKS(1));
+        }
+    }
+    ESP_LOGE(kTag,
+             "register 0x%02X write exhausted (%s): SDA(GPIO%d)=%d SCL(GPIO%d)=%d",
+             reg, esp_err_to_name(result), static_cast<int>(YAKA_I2C_SDA_GPIO),
+             gpio_get_level(YAKA_I2C_SDA_GPIO), static_cast<int>(YAKA_I2C_SCL_GPIO),
+             gpio_get_level(YAKA_I2C_SCL_GPIO));
+    return result;
 }
 
 esp_err_t HiYaKaPca9557::ReadRegisterLocked(uint8_t reg, uint8_t* value) {
     if (device_ == nullptr || value == nullptr) {
         return ESP_ERR_INVALID_ARG;
     }
-    return i2c_master_transmit_receive(device_, &reg, 1, value, 1, 100);
+#if CONFIG_HI_YAKA_FIRST_ARTICLE
+    ++transaction_sequence_;
+#endif
+    const esp_err_t result = i2c_master_transmit_receive(device_, &reg, 1, value, 1, 100);
+#if CONFIG_HI_YAKA_FIRST_ARTICLE
+    ++transaction_sequence_;
+#endif
+    return result;
 }
 
 esp_err_t HiYaKaPca9557::WriteOutputLocked(uint8_t output) {
@@ -136,4 +171,12 @@ esp_err_t HiYaKaPca9557::ReadBack(uint8_t* output, uint8_t* configuration) {
         result = ReadRegisterLocked(kConfigurationRegister, configuration);
     }
     return result;
+}
+
+esp_err_t HiYaKaPca9557::ReadPinLevels(uint8_t* levels) {
+    if (levels == nullptr) {
+        return ESP_ERR_INVALID_ARG;
+    }
+    std::lock_guard<std::mutex> lock(mutex_);
+    return ReadRegisterLocked(kInputPortRegister, levels);
 }

@@ -38,7 +38,12 @@
  */
 
 #define OPUS_FRAME_DURATION_MS 60
+#if CONFIG_HI_YAKA_SPEECH_INTERRUPT
+// Allow the short speech handoff burst plus regular live input.
+#define MAX_ENCODE_TASKS_IN_QUEUE 8
+#else
 #define MAX_ENCODE_TASKS_IN_QUEUE 2
+#endif
 #define MAX_PLAYBACK_TASKS_IN_QUEUE 2
 #define MAX_DECODE_PACKETS_IN_QUEUE (1200 / OPUS_FRAME_DURATION_MS)
 #define MAX_SEND_PACKETS_IN_QUEUE (2400 / OPUS_FRAME_DURATION_MS)
@@ -53,6 +58,7 @@
 #define AS_EVENT_AUDIO_PROCESSOR_RUNNING (1 << 2)
 #define AS_EVENT_LOCAL_RECORDING_RUNNING (1 << 3)
 #define AS_EVENT_AUDIO_INPUT_STOP_REQUEST (1 << 4)
+#define AS_EVENT_PLAYBACK_SPEECH_RUNNING (1 << 5)
 
 #define AS_OPUS_GET_FRAME_DRU_ENUM(duration_ms)                  \
     ((duration_ms) == 5     ? ESP_OPUS_ENC_FRAME_DURATION_5_MS   \
@@ -84,6 +90,10 @@ struct AudioServiceCallbacks {
     std::function<void(void)> on_send_queue_available;
     std::function<void(const std::string&)> on_wake_word_detected;
     std::function<void(bool)> on_vad_change;
+#if CONFIG_HI_YAKA_SPEECH_INTERRUPT
+    std::function<void()> on_voice_playback_started;
+    std::function<void()> on_playback_speech_detected;
+#endif
     std::function<void(void)> on_audio_testing_queue_full;
     // Fired when the decode/playback queues and their in-flight work are drained.
     std::function<void(void)> on_playback_drained;
@@ -102,6 +112,7 @@ struct AudioTask {
     uint32_t timestamp = 0;
     uint32_t playback_id = 0;
     uint32_t media_position_ms = 0;
+    uint32_t local_playback_id = 0;
 };
 
 struct DebugStatistics {
@@ -135,8 +146,13 @@ public:
     bool IsAfeWakeWord();
 
     void EnableWakeWordDetection(bool enable);
+#if CONFIG_HI_YAKA_SPEECH_INTERRUPT
+    void MonitorNextVoicePlayback() { monitor_voice_playback_ = true; }
+    bool EnablePlaybackSpeechDetection(bool enable, bool keep_speech = false);
+#endif
+    void AllowIncomingVoice(bool allow);
     void ReleaseWakeWordResources();
-    void EnableVoiceProcessing(bool enable);
+    void EnableVoiceProcessing(bool enable, bool resume_interrupted_speech = false);
     void EnableAudioTesting(bool enable);
     void EnableLocalRecording(bool enable);
     void EnableDeviceAec(bool enable);
@@ -150,7 +166,20 @@ public:
 
     void SetCallbacks(AudioServiceCallbacks& callbacks);
 
-    bool PushPacketToDecodeQueue(std::unique_ptr<AudioStreamPacket> packet, bool wait = false);
+    bool PushPacketToDecodeQueue(std::unique_ptr<AudioStreamPacket> packet, bool wait = false,
+                                 bool incoming_voice = false);
+
+    enum class LocalPlaybackPush { Queued, WouldBlock, Closed };
+    // Local media uses the shared decoder and yields to prompts and dialogue.
+    uint32_t OpenLocalPlayback();
+    LocalPlaybackPush PushLocalPlaybackPacket(uint32_t id,
+                                              std::unique_ptr<AudioStreamPacket>& packet);
+    // Accepts mono PCM at the codec output rate; moves samples only when queued.
+    LocalPlaybackPush PushLocalPlaybackPcm(uint32_t id, int sample_rate, uint32_t position_ms,
+                                           std::vector<int16_t>& samples);
+    bool GetLocalPlaybackPosition(uint32_t id, uint32_t& position_ms);
+    void SetLocalPlaybackPaused(uint32_t id, bool paused);
+    void CloseLocalPlayback(uint32_t id);
     std::unique_ptr<AudioStreamPacket> PopPacketFromSendQueue();
     void PlaySound(const std::string_view& sound);
     bool ReadAudioData(std::vector<int16_t>& data, int sample_rate, int samples);
@@ -194,6 +223,14 @@ private:
     static constexpr size_t kAudioTestingPacketCapacity =
         AUDIO_TESTING_MAX_DURATION_MS / OPUS_FRAME_DURATION_MS;
     FixedQueue<std::unique_ptr<AudioStreamPacket>, kAudioTestingPacketCapacity> audio_decode_queue_;
+    FixedQueue<std::unique_ptr<AudioStreamPacket>, 2> local_decode_queue_;
+    struct LocalPlayback {
+        uint32_t id = 0;
+        uint32_t position_ms = 0;
+        bool paused = false;
+        bool failed = false;
+    } local_playback_;
+    uint32_t next_local_playback_id_ = 0;
     FixedQueue<std::unique_ptr<AudioStreamPacket>, MAX_SEND_PACKETS_IN_QUEUE> audio_send_queue_;
     FixedQueue<std::unique_ptr<AudioStreamPacket>, kAudioTestingPacketCapacity>
         audio_testing_queue_;
@@ -207,6 +244,16 @@ private:
     FixedQueue<uint32_t, MAX_TIMESTAMPS_IN_QUEUE> timestamp_queue_;
 
     bool audio_engine_initialized_ = false;
+#if CONFIG_HI_YAKA_SPEECH_INTERRUPT
+    std::atomic<bool> playback_speech_enabled_{false};
+    std::atomic<bool> monitor_voice_playback_{false};
+    std::atomic<uint32_t> playback_speech_generation_{0};
+    std::mutex playback_speech_mutex_;
+    // One 240 ms pre-roll followed by at most four 32 ms frames.
+    using SpeechHandoff = FixedQueue<std::vector<int16_t>, 5>;
+    SpeechHandoff playback_speech_pcm_;
+#endif
+    bool incoming_voice_allowed_ = true;  // Protected by audio_queue_mutex_.
     bool voice_detected_ = false;
     InputPcmCallback input_pcm_callback_;
 #if CONFIG_USE_DEVICE_AEC
@@ -228,6 +275,7 @@ private:
     bool InitializeAudioEngine();
     void SetDecodeSampleRate(int sample_rate, int frame_duration);
     void CheckAndUpdateAudioPowerState();
+    void DiscardLocalPlaybackLocked();
     bool IsPlaybackDrainedLocked() const;
     bool MarkPlaybackDrainedLocked();
 };

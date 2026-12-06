@@ -32,7 +32,141 @@
                 "CONFIG_HI_YAKA_ENABLE_AUDIO=y",
                 "CONFIG_HI_YAKA_ENABLE_STORAGE=y",
                 "CONFIG_HI_YAKA_ENABLE_AUXILIARY_SENSORS=y",
-                "CONFIG_HI_YAKA_ENABLE_PRODUCT_RUNTIME=y"
+                "CONFIG_HI_YAKA_BRINGUP_DIAGNOSTICS=y"
+            ]
+        },
+        {
+            "name": "hi-yaka-lab-first-article",
+            "sdkconfig_append": [
+                "CONFIG_ESPTOOLPY_FLASHMODE_DIO=y",
+                "CONFIG_PARTITION_TABLE_CUSTOM=y",
+                "CONFIG_PARTITION_TABLE_CUSTOM_FILENAME=\"partitions/hi-yaka-16m.csv\"",
+                "CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y",
+                "CONFIG_WAKE_WORD_DISABLED=y",
+                "CONFIG_USE_ESP_WAKE_WORD=n",
+                "CONFIG_USE_DEVICE_AEC=n",
+                "CONFIG_HI_YAKA_ENABLE_DISPLAY=y",
+                "CONFIG_HI_YAKA_ENABLE_INPUT=y",
+                "CONFIG_HI_YAKA_ENABLE_FEEDBACK=y",
+                "CONFIG_HI_YAKA_ENABLE_BATTERY=y",
+                "CONFIG_HI_YAKA_ENABLE_AUDIO=y",
+                "CONFIG_HI_YAKA_ENABLE_STORAGE=y",
+                "CONFIG_HI_YAKA_ENABLE_AUXILIARY_SENSORS=y",
+                "CONFIG_HI_YAKA_BRINGUP_DIAGNOSTICS=y",
+                "CONFIG_HI_YAKA_LCD_GPIO_DIAGNOSTIC=y",
+                "CONFIG_HI_YAKA_FIRST_ARTICLE=y"
+            ]
+        },
+        {
+            "name": "hi-yaka-v3",
+            "sdkconfig_append": [
+                "CONFIG_ESPTOOLPY_FLASHMODE_DIO=y",
+                "CONFIG_PARTITION_TABLE_CUSTOM=y",
+                "CONFIG_PARTITION_TABLE_CUSTOM_FILENAME=\"partitions/hi-yaka-16m.csv\"",
+                "CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y",
+                "CONFIG_USE_ESP_WAKE_WORD=y",
+                "CONFIG_USE_DEVICE_AEC=n",
+                "CONFIG_HI_YAKA_ENABLE_DISPLAY=y",
+                "CONFIG_HI_YAKA_ENABLE_INPUT=y",
+                "CONFIG_HI_YAKA_ENABLE_FEEDBACK=y",
+                "CONFIG_HI_YAKA_ENABLE_BATTERY=y",
+                "CONFIG_HI_YAKA_ENABLE_AUDIO=y",
+                "CONFIG_HI_YAKA_ENABLE_STORAGE=y",
+                "CONFIG_HI_YAKA_ENABLE_AUXILIARY_SENSORS=y",
+                "CONFIG_HI_YAKA_BRINGUP_DIAGNOSTICS=y",
+                "CONFIG_HI_YAKA_FIRST_ARTICLE=y",
+                "CONFIG_HI_YAKA_FIRST_ARTICLE_VOICE_PROBE=y",
+                "CONFIG_HI_YAKA_FIRST_ARTICLE_LAUNCHER=y",
+                "CONFIG_MBEDTLS_HARDWARE_SHA=n",
+                "CONFIG_MBEDTLS_HARDWARE_AES=n"
+            ]
+        },
+        {
+            "name": "hi-yaka-lab-lcd-parlio",
+            "sdkconfig_append": [
+                "CONFIG_ESPTOOLPY_FLASHMODE_DIO=y",
+                "CONFIG_PARTITION_TABLE_CUSTOM=y",
+                "CONFIG_PARTITION_TABLE_CUSTOM_FILENAME=\"partitions/hi-yaka-16m.csv\"",
+                "CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y",
+                "CONFIG_WAKE_WORD_DISABLED=y",
+                "CONFIG_USE_ESP_WAKE_WORD=n",
+                "CONFIG_USE_DEVICE_AEC=n",
+                "CONFIG_HI_YAKA_ENABLE_DISPLAY=y",
+                "CONFIG_HI_YAKA_BRINGUP_DIAGNOSTICS=y"
+            ]
+        },
+        {
+            "name": "hi-yaka-lab-lcd-gpio",
+            "sdkconfig_append": [
+                "CONFIG_ESPTOOLPY_FLASHMODE_DIO=y",
+                "CONFIG_PARTITION_TABLE_CUSTOM=y",
+                "CONFIG_PARTITION_TABLE_CUSTOM_FILENAME=\"partitions/hi-yaka-16m.csv\"",
+                "CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y",
+                "CONFIG_WAKE_WORD_DISABLED=y",
+                "CONFIG_USE_ESP_WAKE_WORD=n",
+                "CONFIG_USE_DEVICE_AEC=n",
+                "CONFIG_HI_YAKA_ENABLE_DISPLAY=y",
+                "CONFIG_HI_YAKA_BRINGUP_DIAGNOSTICS=y",
+                "CONFIG_HI_YAKA_LCD_GPIO_DIAGNOSTIC=y"
+            ]
+        },
+        {
+            "name": "hi-yaka-lab-headless",
+            "sdkconfig_append": [
+                "CONFIG_ESPTOOLPY_FLASHMODE_DIO=y",
+                "CONFIG_PARTITION_TABLE_CUSTOM=y",
+                "CONFIG_PARTITION_TABLE_CUSTOM_FILENAME=\"partitions/hi-yaka-16m.csv\"",
+                "CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y",
+                "CONFIG_WAKE_WORD_DISABLED=y",
+                "CONFIG_USE_ESP_WAKE_WORD=n",
+                "CONFIG_USE_DEVICE_AEC=n",
+                "CONFIG_HI_YAKA_ENABLE_INPUT=y",
+                "CONFIG_HI_YAKA_ENABLE_FEEDBACK=y",
+                "CONFIG_HI_YAKA_ENABLE_BATTERY=y",
+                "CONFIG_HI_YAKA_ENABLE_AUDIO=y",
+                "CONFIG_HI_YAKA_ENABLE_STORAGE=y",
+                "CONFIG_HI_YAKA_ENABLE_AUXILIARY_SENSORS=y",
+                "CONFIG_HI_YAKA_BRINGUP_DIAGNOSTICS=y"
+            ]
+        },
+        {
+            "name": "hi-yaka-lab-audio-baseline",
+            "sdkconfig_append": [
+                "CONFIG_ESPTOOLPY_FLASHMODE_DIO=y",
+                "CONFIG_PARTITION_TABLE_CUSTOM=y",
+                "CONFIG_PARTITION_TABLE_CUSTOM_FILENAME=\"partitions/hi-yaka-16m.csv\"",
+                "CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y",
+                "CONFIG_WAKE_WORD_DISABLED=y",
+                "CONFIG_USE_ESP_WAKE_WORD=n",
+                "CONFIG_USE_DEVICE_AEC=n",
+                "CONFIG_HI_YAKA_ENABLE_INPUT=y",
+                "CONFIG_HI_YAKA_ENABLE_FEEDBACK=y",
+                "CONFIG_HI_YAKA_ENABLE_BATTERY=y",
+                "CONFIG_HI_YAKA_ENABLE_AUDIO=y",
+                "CONFIG_HI_YAKA_ENABLE_STORAGE=y",
+                "CONFIG_HI_YAKA_ENABLE_AUXILIARY_SENSORS=y",
+                "CONFIG_HI_YAKA_BRINGUP_DIAGNOSTICS=y",
+                "CONFIG_HI_YAKA_AUDIO_BASELINE_DIAGNOSTICS=y"
+            ]
+        },
+        {
+            "name": "hi-yaka-lab-audio-ab",
+            "sdkconfig_append": [
+                "CONFIG_ESPTOOLPY_FLASHMODE_DIO=y",
+                "CONFIG_PARTITION_TABLE_CUSTOM=y",
+                "CONFIG_PARTITION_TABLE_CUSTOM_FILENAME=\"partitions/hi-yaka-16m.csv\"",
+                "CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y",
+                "CONFIG_WAKE_WORD_DISABLED=y",
+                "CONFIG_USE_ESP_WAKE_WORD=n",
+                "CONFIG_USE_DEVICE_AEC=n",
+                "CONFIG_HI_YAKA_ENABLE_INPUT=y",
+                "CONFIG_HI_YAKA_ENABLE_FEEDBACK=y",
+                "CONFIG_HI_YAKA_ENABLE_BATTERY=y",
+                "CONFIG_HI_YAKA_ENABLE_AUDIO=y",
+                "CONFIG_HI_YAKA_ENABLE_STORAGE=y",
+                "CONFIG_HI_YAKA_ENABLE_AUXILIARY_SENSORS=y",
+                "CONFIG_HI_YAKA_BRINGUP_DIAGNOSTICS=y",
+                "CONFIG_HI_YAKA_AUDIO_AB_DIAGNOSTICS=y"
             ]
         }
     ]

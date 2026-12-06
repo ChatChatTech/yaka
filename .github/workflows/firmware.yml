@@ -37,12 +37,17 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     container:
-      image: espressif/idf:v6.1
+      image: espressif/idf@sha256:81893c71bb5e570088901f21def8684c25cd2a9020281bd01b843a7655edb18c
     defaults:
       run:
         working-directory: firmware
     steps:
       - uses: actions/checkout@v7
+      - name: Prepare pinned ESP-IDF 6.1
+        shell: bash
+        run: |
+          test "$(git -C "$IDF_PATH" rev-parse --short=11 HEAD)" = fff9895c82d
+          git -C "$IDF_PATH" apply "$PWD/scripts/patches/esp-idf-v6.1-e44c357.patch"
       - name: Compile all pre-board hardware adapters
         shell: bash
         run: |
@@ -60,7 +65,16 @@ jobs:
             --name hi-yaka \
             --language zh-CN \
             --wake-word disabled
-      - name: Gate resources and generate public provenance
+      - name: Build V3 Bring Up with Chinese wake word
+        shell: bash
+        run: |
+          source "$IDF_PATH/export.sh"
+          python scripts/build.py chatchat/hi-yaka \
+            --name hi-yaka-v3 \
+            --language zh-CN \
+            --wake-word nihaoxiaozhi
+          grep -Fx '# CONFIG_HI_YAKA_SPEECH_INTERRUPT is not set' sdkconfig
+      - name: Gate V3 resources and generate public provenance
         shell: bash
         env:
           SOURCE_SHA: ${{ github.sha }}

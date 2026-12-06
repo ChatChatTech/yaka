@@ -38,6 +38,11 @@ public:
     virtual bool InputData(std::vector<int16_t>& data);
     virtual void Start();
 
+    // Optional echo-filtered input for local wake recognition during playback.
+    virtual bool EnablePlaybackSpeechDetection(bool) { return false; }
+    // After speech is detected, return cleaned mono PCM including the opening syllables.
+    virtual bool DetectPlaybackSpeech(std::vector<int16_t>&) { return false; }
+
     inline bool duplex() const { return duplex_; }
     inline bool input_reference() const { return input_reference_; }
     inline int input_sample_rate() const { return input_sample_rate_; }

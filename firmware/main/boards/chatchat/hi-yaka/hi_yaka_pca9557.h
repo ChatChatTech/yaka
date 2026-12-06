@@ -6,6 +6,11 @@
 
 #include <driver/i2c_master.h>
 #include <esp_err.h>
+#include <sdkconfig.h>
+
+#if CONFIG_HI_YAKA_FIRST_ARTICLE
+#include <atomic>
+#endif
 
 class HiYaKaPca9557 {
 public:
@@ -16,9 +21,14 @@ public:
     esp_err_t SetOutputBit(uint8_t bit, bool high);
     esp_err_t SetLcdControl(bool selected, bool data_mode);
     esp_err_t ReadBack(uint8_t* output, uint8_t* configuration);
+    esp_err_t ReadPinLevels(uint8_t* levels);
 
     bool ready() const { return ready_; }
     uint8_t output_shadow() const { return output_shadow_; }
+#if CONFIG_HI_YAKA_FIRST_ARTICLE
+    // Odd while a PCA9557 driver call is in flight, including time waiting for the bus.
+    uint32_t transaction_sequence() const { return transaction_sequence_.load(); }
+#endif
 
 private:
     esp_err_t WriteRegisterLocked(uint8_t reg, uint8_t value);
@@ -29,6 +39,9 @@ private:
     mutable std::mutex mutex_;
     uint8_t output_shadow_ = 0;
     bool ready_ = false;
+#if CONFIG_HI_YAKA_FIRST_ARTICLE
+    std::atomic<uint32_t> transaction_sequence_{0};
+#endif
 };
 
 #endif  // HI_YAKA_PCA9557_H_
