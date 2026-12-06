@@ -15,6 +15,7 @@ public:
 
     esp_err_t Mount();
     bool ready() const { return card_ != nullptr; }
+    uint64_t CardCapacityBytes() const;
 
     bool CreatePartial(uint32_t recording_id) override;
     bool Append(uint32_t recording_id, const uint8_t* data, std::size_t size) override;

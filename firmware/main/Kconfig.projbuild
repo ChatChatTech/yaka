@@ -1167,6 +1167,50 @@ menu "HiYaKa pre-board laboratory features"
             orientation, offsets, inversion and color order remain provisional
             until verified on a physical HiYaKa board.
 
+    config HI_YAKA_LCD_GPIO_DIAGNOSTIC
+        bool "Use slow GPIO serial output for LCD A/B diagnosis"
+        depends on HI_YAKA_ENABLE_DISPLAY && HI_YAKA_BRINGUP_DIAGNOSTICS
+        default n
+        help
+            Laboratory-only alternative to PARLIO. Send the same ST7789
+            commands and pixels using the selected board pin mapping,
+            with data stable before each rising edge. This isolates the
+            PARLIO transport from the panel, FPC and PCA9557 controls.
+
+    config HI_YAKA_FIRST_ARTICLE
+        bool "Use revised HiYaKa first-article interfaces"
+        depends on HI_YAKA_ENABLE_DISPLAY && HI_YAKA_BRINGUP_DIAGNOSTICS
+        depends on HI_YAKA_ENABLE_INPUT && HI_YAKA_ENABLE_AUDIO
+        default n
+        help
+            Select the 172x320 module and its serial pin assignment. The
+            NS4150B remains off outside explicitly enabled playback.
+
+    config HI_YAKA_FIRST_ARTICLE_VOICE_PROBE
+        bool "Validate C6 wake word and the voice session on the first article"
+        depends on HI_YAKA_FIRST_ARTICLE && USE_ESP_WAKE_WORD
+        default n
+        help
+            Load the bundled speech model and negotiate the voice protocol.
+            Keep the first-article speaker interlock and skip automatic upgrades.
+
+    config HI_YAKA_FIRST_ARTICLE_LAUNCHER
+        bool "Show the HiYaKa 320x172 application launcher"
+        depends on HI_YAKA_FIRST_ARTICLE_VOICE_PROBE
+        depends on HI_YAKA_ENABLE_STORAGE && HI_YAKA_ENABLE_AUXILIARY_SENSORS
+        default n
+
+    config HI_YAKA_SPEECH_INTERRUPT
+        bool "Experimental HiYaKa speech interruption during replies"
+        depends on HI_YAKA_FIRST_ARTICLE_LAUNCHER && IDF_TARGET_ESP32C6
+        default n
+        help
+            Detect near-end speech locally after cancelling speaker echo.
+            Once triggered, carry the beginning of the utterance into the new
+            listening turn. Keep the configured wake word for the idle state.
+            Enable only in diagnostic builds while rejecting device self-echo
+            is still under validation.
+
     config HI_YAKA_ENABLE_INPUT
         bool "Enable provisional physical input adapter"
         default n
@@ -1195,12 +1239,43 @@ menu "HiYaKa pre-board laboratory features"
         default n
 
     config HI_YAKA_ENABLE_AUXILIARY_SENSORS
-        bool "Enable bounded PN532/QMI8658 polling candidates"
+        bool "Enable PN532 and QMI8658A polling drivers"
         default n
+        help
+            Enable the PN532 ISO14443A read-only path and QMI8658A six-axis
+            sampling path. HiYaKa has no IRQ connection for either device and
+            no MCU-controlled PN532 reset, so both drivers use bounded polling
+            and fail independently without blocking startup.
 
     config HI_YAKA_ENABLE_PRODUCT_RUNTIME
         bool "Bind HiYaKa product runtime to the upstream application"
         default n
+
+    config HI_YAKA_BRINGUP_DIAGNOSTICS
+        bool "Run bounded first-board diagnostics"
+        default n
+        help
+            Run one bounded, low-energy diagnostic sequence for first-board
+            validation. The sequence never enables the speaker/PA output path.
+
+    config HI_YAKA_AUDIO_AB_DIAGNOSTICS
+        bool "Run isolated I2S loopback and ES7210 RX-only A/B probes"
+        depends on HI_YAKA_ENABLE_AUDIO && HI_YAKA_BRINGUP_DIAGNOSTICS
+        default n
+        help
+            Laboratory-only boot probes. First loop TX data back into RX on
+            GPIO1, which terminates at the ES8311 digital input. Then sample
+            ES7210 with a receive-only I2S channel before normal duplex audio
+            starts. GPIO13 is never driven by the loopback probe and the
+            speaker amplifier remains disabled.
+
+    config HI_YAKA_AUDIO_BASELINE_DIAGNOSTICS
+        bool "Sample normal paired I2S before the audio service starts"
+        depends on HI_YAKA_ENABLE_AUDIO && HI_YAKA_BRINGUP_DIAGNOSTICS
+        default n
+        help
+            Laboratory-only baseline without the preceding I2S loopback or
+            RX-only probes. The speaker amplifier remains disabled.
 endmenu
 
 menu "TAIJIPAI_S3_CONFIG"

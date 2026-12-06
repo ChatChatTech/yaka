@@ -9,6 +9,7 @@
 #include <esp_log.h>
 #include <esp_lvgl_port.h>
 #include <esp_psram.h>
+#include <esp_timer.h>
 #include <material_symbols.h>
 #include <noto_emoji.h>
 #include <src/misc/cache/lv_cache.h>
@@ -99,12 +100,24 @@ LcdDisplay::LcdDisplay(esp_lcd_panel_io_handle_t panel_io, esp_lcd_panel_handle_
 
 SpiLcdDisplay::SpiLcdDisplay(esp_lcd_panel_io_handle_t panel_io, esp_lcd_panel_handle_t panel,
                              int width, int height, int offset_x, int offset_y, bool mirror_x,
-                             bool mirror_y, bool swap_xy)
+                             bool mirror_y, bool swap_xy, int startup_clear_rows)
     : LcdDisplay(panel_io, panel, width, height) {
-    // draw white
-    std::vector<uint16_t> buffer(width_, 0xFFFF);
-    for (int y = 0; y < height_; y++) {
-        esp_lcd_panel_draw_bitmap(panel_, 0, y, width_, y + 1, buffer.data());
+    {
+        const int rows = std::max(1, std::min(startup_clear_rows, height_));
+        const std::vector<uint16_t> white(static_cast<size_t>(width_) * rows, 0xFFFF);
+        const int64_t start = esp_timer_get_time();
+        int failures = 0;
+        for (int y = 0; y < height_; y += rows) {
+            const int end = std::min(y + rows, height_);
+            if (esp_lcd_panel_draw_bitmap(panel_, 0, y, width_, end, white.data()) != ESP_OK) {
+                ++failures;
+            }
+        }
+        if (rows > 1 || failures > 0) {
+            ESP_LOG_LEVEL(failures > 0 ? ESP_LOG_ERROR : ESP_LOG_INFO, TAG,
+                          "LCD startup clear: rows=%d height=%d elapsed_us=%lld failures=%d", rows,
+                          height_, static_cast<long long>(esp_timer_get_time() - start), failures);
+        }
     }
 
     // Set the display to on

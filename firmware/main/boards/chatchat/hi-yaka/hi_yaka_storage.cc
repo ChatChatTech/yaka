@@ -80,6 +80,12 @@ std::string HiYaKaStorage::Path(uint32_t recording_id, const char* suffix) const
     return path;
 }
 
+uint64_t HiYaKaStorage::CardCapacityBytes() const {
+    return card_ == nullptr ? 0
+                            : uint64_t{static_cast<uint32_t>(card_->csd.capacity)} *
+                                  static_cast<uint32_t>(card_->csd.sector_size);
+}
+
 void HiYaKaStorage::CloseActive() {
     if (active_file_ != nullptr) {
         std::fflush(active_file_);
